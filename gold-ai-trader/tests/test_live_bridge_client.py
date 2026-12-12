@@ -11,6 +11,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlparse
 
 from app.config import Config
@@ -170,7 +171,8 @@ class LiveBridgeIntegrationTests(unittest.TestCase):
             self.fake.close()
             self.tmp.cleanup()
 
-    def test_live_arm_order_close(self):
+    @patch("app.engine.RiskGovernor.market_open", return_value=True)
+    def test_live_arm_order_close(self, _market_open):
         connection = self.engine.switch_mode("mt5")
         self.assertEqual(connection["mode"], "mt5")
         self.assertTrue(connection["connected"])
@@ -208,7 +210,8 @@ class LiveBridgeIntegrationTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(len(self.store.get_open_trades(mode="live")), 0)
 
-    def test_switch_to_paper_is_blocked_with_open_live_trade(self):
+    @patch("app.engine.RiskGovernor.market_open", return_value=True)
+    def test_switch_to_paper_is_blocked_with_open_live_trade(self, _market_open):
         self.engine.switch_mode("mt5")
         self.engine.arm_live("ARM TEST")
         self.engine.start_bot()
