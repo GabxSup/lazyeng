@@ -241,6 +241,33 @@ assert_eq "filler: working on a project where" \
 # clipboard flag is accepted
 assert_contains "help documents clipboard" "--clipboard" "$(./compress.sh --help)"
 
+# clipboard write failures are reported even when the command starts successfully
+CLIP_TMP="$TMP/clip-bin"
+mkdir -p "$CLIP_TMP"
+cat > "$CLIP_TMP/clipboard-stub" <<'EOF'
+#!/bin/sh
+case "${0##*/}" in
+    pbpaste) printf 'Please sort this array\n' ;;
+    pbcopy) cat >/dev/null; exit 7 ;;
+    xclip)
+        if [ "$1" = "-o" ]; then
+            printf 'Please sort this array\n'
+        else
+            cat >/dev/null
+            exit 7
+        fi
+        ;;
+esac
+EOF
+chmod +x "$CLIP_TMP/clipboard-stub"
+for cmd in pbpaste pbcopy xclip; do
+    ln -s "$CLIP_TMP/clipboard-stub" "$CLIP_TMP/$cmd"
+done
+clip_err="$TMP/clipboard-stderr"
+clip_out=$(PATH="$CLIP_TMP:/usr/bin:/bin" WAYLAND_DISPLAY= ./compress.sh --clipboard 2>"$clip_err")
+assert_eq "clipboard write failure preserves compressed output" "sort this array" "$clip_out"
+assert_contains "clipboard write failure is reported" "could not copy to clipboard" "$(cat "$clip_err")"
+
 # ── install.sh behaviour ─────────────────────────────────────────────────────
 group "install.sh"
 assert_exit "--list exits 0" 0 ./install.sh --list

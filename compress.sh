@@ -318,9 +318,9 @@ sub write_clipboard {
     }
     return 0 unless $cmd;
     open my $pipe, '|-', $cmd or return 0;
-    print $pipe $text;
-    close $pipe;
-    return 1;
+    my $written = print {$pipe} $text;
+    my $closed  = close $pipe;
+    return $written && $closed ? 1 : 0;
 }
 
 sub has_bin {
