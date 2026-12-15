@@ -247,10 +247,14 @@ mkdir -p "$CLIP_TMP"
 cat > "$CLIP_TMP/clipboard-stub" <<'EOF'
 #!/bin/sh
 case "${0##*/}" in
-    pbpaste) printf 'Please sort this array\n' ;;
+    pbpaste)
+        [ "${FAIL_CLIPBOARD_READ:-}" = 1 ] && exit 9
+        printf 'Please sort this array\n'
+        ;;
     pbcopy) cat >/dev/null; exit 7 ;;
     xclip)
         if [ "$1" = "-o" ]; then
+            [ "${FAIL_CLIPBOARD_READ:-}" = 1 ] && exit 9
             printf 'Please sort this array\n'
         else
             cat >/dev/null
@@ -267,6 +271,14 @@ clip_err="$TMP/clipboard-stderr"
 clip_out=$(PATH="$CLIP_TMP:/usr/bin:/bin" WAYLAND_DISPLAY= ./compress.sh --clipboard 2>"$clip_err")
 assert_eq "clipboard write failure preserves compressed output" "sort this array" "$clip_out"
 assert_contains "clipboard write failure is reported" "could not copy to clipboard" "$(cat "$clip_err")"
+
+# clipboard read failures are reported without attempting a write
+clip_read_rc=0
+PATH="$CLIP_TMP:/usr/bin:/bin" WAYLAND_DISPLAY= FAIL_CLIPBOARD_READ=1 \
+    ./compress.sh --clipboard >"$TMP/clipboard-read-out" 2>"$clip_err" || clip_read_rc=$?
+assert_eq "clipboard read failure exits non-zero" "1" "$clip_read_rc"
+assert_contains "clipboard read failure is reported" "failed to read from clipboard" "$(cat "$clip_err")"
+assert_eq "clipboard read failure skips write" "" "$(cat "$TMP/clipboard-read-out")"
 
 # ── install.sh behaviour ─────────────────────────────────────────────────────
 group "install.sh"

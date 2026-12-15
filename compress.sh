@@ -301,6 +301,7 @@ sub read_clipboard {
     }
     return undef unless $cmd;
     my $content = `$cmd 2>/dev/null`;
+    return undef if $? != 0;
     return $content;
 }
 
