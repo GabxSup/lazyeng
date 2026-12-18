@@ -172,6 +172,9 @@ $ ./compress.sh -c                                              # compress clipb
 copied to clipboard
 ```
 
+Clipboard access failures return a non-zero status; failed writes still print the compressed
+prompt to stdout.
+
 It is lossy by design — read the output before sending it. Requires `perl` (preinstalled on
 macOS and nearly all Linux); everything else needs only `bash`.
 

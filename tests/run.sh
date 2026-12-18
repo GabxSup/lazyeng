@@ -268,7 +268,9 @@ for cmd in pbpaste pbcopy xclip; do
     ln -s "$CLIP_TMP/clipboard-stub" "$CLIP_TMP/$cmd"
 done
 clip_err="$TMP/clipboard-stderr"
-clip_out=$(PATH="$CLIP_TMP:/usr/bin:/bin" WAYLAND_DISPLAY= ./compress.sh --clipboard 2>"$clip_err")
+clip_write_rc=0
+clip_out=$(PATH="$CLIP_TMP:/usr/bin:/bin" WAYLAND_DISPLAY= ./compress.sh --clipboard 2>"$clip_err") || clip_write_rc=$?
+assert_eq "clipboard write failure exits non-zero" "1" "$clip_write_rc"
 assert_eq "clipboard write failure preserves compressed output" "sort this array" "$clip_out"
 assert_contains "clipboard write failure is reported" "could not copy to clipboard" "$(cat "$clip_err")"
 
