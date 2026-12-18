@@ -100,6 +100,7 @@ my $had_newline = ($input =~ /\n\z/);
 chomp $input;
 
 my $out = compress_document($input);
+my $exit_status = 0;
 
 # Write back for --file mode or --clipboard mode
 if ($file_target && $file_target ne '__next__' && $file_target ne '-') {
@@ -114,6 +115,7 @@ if ($file_target && $file_target ne '__next__' && $file_target ne '-') {
     } else {
         print $out, "\n" if length $out;
         print STDERR "warning: compressed prompt printed, but could not copy to clipboard\n";
+        $exit_status = 1;
     }
 } else {
     print $out, "\n" if length $out;
@@ -133,7 +135,7 @@ if ($want_tokens) {
     printf STDERR "~tokens: %d -> %d (%d%% smaller)\n", $before, $after, $pct;
 }
 
-exit 0;
+exit $exit_status;
 
 # ── document level ───────────────────────────────────────────────────────────
 # Splits on fenced code blocks so only prose is rewritten.
