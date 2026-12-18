@@ -209,6 +209,7 @@ printf 'Please just do the thing.\n' > "$FILE_TMP"
 ./compress.sh --file "$FILE_TMP"
 assert_eq "--file rewrites the file" "do the thing." "$(cat "$FILE_TMP")"
 rm -f "$FILE_TMP"
+assert_exit "--file requires a filename" 2 ./compress.sh --file
 
 # duplicate consecutive paragraphs are collapsed
 dup_in='Fix the bug.

@@ -57,6 +57,7 @@ my $literal     = 0;
 my @args;
 for my $a (@ARGV) {
     if ($literal)                           { push @args, $a }
+    elsif ($file_target eq '__next__')      { $file_target = $a }
     elsif ($a eq '--')                      { $literal = 1 }
     elsif ($a eq '-h' || $a eq '--help')    { print $usage; exit 0 }
     elsif ($a eq '-V' || $a eq '--version') { print "compress.sh $VERSION\n"; exit 0 }
@@ -67,9 +68,13 @@ for my $a (@ARGV) {
         # next token is the filename; grab it on the next iteration
         $file_target = '__next__';
     }
-    elsif ($file_target eq '__next__')      { $file_target = $a }
     elsif ($a eq '-')                       { next }
     else                                    { push @args, $a }
+}
+
+if ($file_target eq '__next__') {
+    print STDERR "compress.sh: --file requires a filename\n";
+    exit 2;
 }
 
 # Source of input
