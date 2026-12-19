@@ -188,14 +188,15 @@ sub dedup_paragraphs {
     my ($text) = @_;
     my @paras = split /\n\n+/, $text;
     my @seen;
-    my %seen_set;
+    my $previous;
     for my $p (@paras) {
         my $key = $p;
         $key =~ s/\s+/ /g;   # normalise whitespace for comparison only
         $key =~ s/^\s+|\s+$//g;
-        unless ($seen_set{$key}++) {
+        unless (defined $previous && $key eq $previous) {
             push @seen, $p;
         }
+        $previous = $key;
     }
     return join "\n\n", @seen;
 }

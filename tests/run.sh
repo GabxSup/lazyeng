@@ -222,6 +222,14 @@ dup_want='Fix the bug.
 Add a test.'
 assert_eq "duplicate paragraphs are collapsed" "$dup_want" "$(printf '%s\n' "$dup_in" | ./compress.sh)"
 
+nonconsecutive_dup='Fix the bug.
+
+Add a test.
+
+Fix the bug.'
+assert_eq "non-consecutive duplicate paragraphs are preserved" "$nonconsecutive_dup" \
+    "$(printf '%s\n' "$nonconsecutive_dup" | ./compress.sh)"
+
 # new filler words: literally, go ahead and, as you know
 assert_eq "filler: literally" \
     "fix this" \
