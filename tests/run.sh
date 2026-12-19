@@ -251,12 +251,17 @@ case "${0##*/}" in
         [ "${FAIL_CLIPBOARD_READ:-}" = 1 ] && exit 9
         printf 'Please sort this array\n'
         ;;
-    pbcopy) cat >/dev/null; exit 7 ;;
+    pbcopy)
+        [ -z "${CLIP_WRITE_MARKER:-}" ] || : > "$CLIP_WRITE_MARKER"
+        cat >/dev/null
+        exit 7
+        ;;
     xclip)
         if [ "$1" = "-o" ]; then
             [ "${FAIL_CLIPBOARD_READ:-}" = 1 ] && exit 9
             printf 'Please sort this array\n'
         else
+            [ -z "${CLIP_WRITE_MARKER:-}" ] || : > "$CLIP_WRITE_MARKER"
             cat >/dev/null
             exit 7
         fi
@@ -274,11 +279,16 @@ assert_contains "clipboard write failure is reported" "could not copy to clipboa
 
 # clipboard read failures are reported without attempting a write
 clip_read_rc=0
+clip_write_marker="$TMP/clipboard-write-marker"
 PATH="$CLIP_TMP:/usr/bin:/bin" WAYLAND_DISPLAY= FAIL_CLIPBOARD_READ=1 \
+    CLIP_WRITE_MARKER="$clip_write_marker" \
     ./compress.sh --clipboard >"$TMP/clipboard-read-out" 2>"$clip_err" || clip_read_rc=$?
 assert_eq "clipboard read failure exits non-zero" "1" "$clip_read_rc"
 assert_contains "clipboard read failure is reported" "failed to read from clipboard" "$(cat "$clip_err")"
 assert_eq "clipboard read failure skips write" "" "$(cat "$TMP/clipboard-read-out")"
+[ ! -e "$clip_write_marker" ] \
+    && ok "clipboard read failure does not call the writer" \
+    || bad "clipboard read failure does not call the writer"
 
 # ── install.sh behaviour ─────────────────────────────────────────────────────
 group "install.sh"
