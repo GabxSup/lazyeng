@@ -184,6 +184,25 @@ def f(x):
     return x  # actually
 ```'
 assert_eq "fenced code is passed through byte-for-byte" "$fenced_want" "$(printf '%s\n' "$fenced_in" | ./compress.sh)"
+fenced_without_blank_lines='Heading
+```text
+first
+```
+Tail'
+assert_eq "fenced code keeps adjacent line breaks" "$fenced_without_blank_lines" \
+    "$(printf '%s\n' "$fenced_without_blank_lines" | ./compress.sh)"
+
+duplicate_fenced='```text
+first
+```
+
+```text
+first
+```'
+assert_eq "duplicate fenced code blocks are preserved" "$duplicate_fenced" \
+    "$(printf '%s\n' "$duplicate_fenced" | ./compress.sh)"
+assert_eq "preserving duplicate fenced code blocks is idempotent" "$duplicate_fenced" \
+    "$(printf '%s\n' "$duplicate_fenced" | ./compress.sh | ./compress.sh)"
 
 inline='Check the `just_really` and `actually_fine` variables please'
 assert_eq "inline code is protected" \

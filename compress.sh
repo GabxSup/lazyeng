@@ -188,12 +188,29 @@ sub dedup_paragraphs {
     my ($text) = @_;
     my @paras = split /\n\n+/, $text;
     my @seen;
-    my $previous;
+    my ($in_fence, $fence, $previous) = (0, '', undef);
     for my $p (@paras) {
+        my $is_fence = $in_fence;
+        for my $line (split /\n/, $p) {
+            if ($line =~ /^[ \t]*(`{3,}|~{3,})/) {
+                my $marker = $1;
+                if (!$in_fence) {
+                    $in_fence = 1;
+                    $fence = $marker;
+                    $is_fence = 1;
+                }
+                elsif (substr($marker, 0, 1) eq substr($fence, 0, 1)
+                    && length($marker) >= length($fence)) {
+                    $in_fence = 0;
+                    $fence = '';
+                    $is_fence = 1;
+                }
+            }
+        }
         my $key = $p;
         $key =~ s/\s+/ /g;   # normalise whitespace for comparison only
         $key =~ s/^\s+|\s+$//g;
-        unless (defined $previous && $key eq $previous) {
+        if ($is_fence || !defined $previous || $key ne $previous) {
             push @seen, $p;
         }
         $previous = $key;
