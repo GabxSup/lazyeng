@@ -191,6 +191,21 @@ first
 Tail'
 assert_eq "fenced code keeps adjacent line breaks" "$fenced_without_blank_lines" \
     "$(printf '%s\n' "$fenced_without_blank_lines" | ./compress.sh)"
+fenced_delimiter_with_suffix='Please preserve this example:
+
+```text
+```not-a-close
+Please keep this text
+```'
+fenced_delimiter_with_suffix_want='preserve this example:
+
+```text
+```not-a-close
+Please keep this text
+```'
+assert_eq "fence-like code lines with suffixes do not close the fence" \
+    "$fenced_delimiter_with_suffix_want" \
+    "$(printf '%s\n' "$fenced_delimiter_with_suffix" | ./compress.sh)"
 
 duplicate_fenced='```text
 first
