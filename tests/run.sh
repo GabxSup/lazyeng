@@ -206,6 +206,19 @@ Please keep this text
 assert_eq "fence-like code lines with suffixes do not close the fence" \
     "$fenced_delimiter_with_suffix_want" \
     "$(printf '%s\n' "$fenced_delimiter_with_suffix" | ./compress.sh)"
+invalid_backtick_fence='Please summarize this example:
+```invalid`info
+
+Please keep compressing this prose
+
+Please keep compressing this prose'
+invalid_backtick_fence_want='summarize this example:
+```invalid`info
+
+keep compressing this prose'
+assert_eq "backticks in a fence info string do not start a code fence" \
+    "$invalid_backtick_fence_want" \
+    "$(printf '%s\n' "$invalid_backtick_fence" | ./compress.sh)"
 
 duplicate_fenced='```text
 first
