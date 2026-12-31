@@ -155,7 +155,7 @@ sub compress_document {
     my $fence    = '';
 
     for my $line (@lines) {
-        if ($line =~ /^[ \t]*(`{3,}|~{3,})(.*)\z/) {
+        if ($line =~ /^ {0,3}(`{3,}|~{3,})(.*)\z/) {
             my ($marker, $tail) = ($1, $2);
             if (!$in_fence && substr($marker, 0, 1) eq '`' && $tail =~ /`/) {
                 push @out, compress_line($line);
@@ -197,7 +197,7 @@ sub dedup_paragraphs {
     for my $p (@paras) {
         my $is_fence = $in_fence;
         for my $line (split /\n/, $p) {
-            if ($line =~ /^[ \t]*(`{3,}|~{3,})(.*)\z/) {
+            if ($line =~ /^ {0,3}(`{3,}|~{3,})(.*)\z/) {
                 my ($marker, $tail) = ($1, $2);
                 next if !$in_fence && substr($marker, 0, 1) eq '`' && $tail =~ /`/;
                 if (!$in_fence) {

@@ -220,6 +220,23 @@ assert_eq "backticks in a fence info string do not start a code fence" \
     "$invalid_backtick_fence_want" \
     "$(printf '%s\n' "$invalid_backtick_fence" | ./compress.sh)"
 
+indented_fence='Heading
+    ```text
+Please just compress this prose'
+assert_eq "four-space-indented fence markers do not start a fenced block" \
+    'Heading
+    ```text
+compress this prose' \
+    "$(printf '%s\n' "$indented_fence" | ./compress.sh)"
+overindented_close='```text
+Please just preserve this code
+
+    ```
+Please just preserve this trailing code'
+assert_eq "four-space-indented fence markers do not close a fenced block" \
+    "$overindented_close" \
+    "$(printf '%s\n' "$overindented_close" | ./compress.sh)"
+
 duplicate_fenced='```text
 first
 ```
